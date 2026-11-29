@@ -1,0 +1,314 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لومينا | خزنة طب الأسنان الدراسية</title>
+
+  <!-- Google Fonts: Cairo & Tajawal for clean, legible Arabic medical UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Tajawal', 'sans-serif'],
+          },
+          colors: {
+            clinical: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              300: '#5eead4',
+              400: '#2dd4bf',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            },
+          },
+          boxShadow: {
+            'soft': '0 4px 20px -2px rgba(15, 23, 42, 0.06)',
+            'glow': '0 0 24px -4px rgba(13, 148, 136, 0.28)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Base typography & custom scrollbar */
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Custom clean range slider for audio scrubber */
+    input[type="range"].audio-scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].audio-scrubber::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.35);
+    }
+    input[type="range"].audio-scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #0d9488;
+      margin-top: -5px;
+      box-shadow: 0 1px 4px rgba(13, 148, 136, 0.45);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].audio-scrubber::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    /* Animated pulse ring for live voice recording */
+    @keyframes recordPulse {
+      0% { transform: scale(1); opacity: 0.75; }
+      70% { transform: scale(1.45); opacity: 0; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .record-pulse {
+      animation: recordPulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    /* Equalizer bars animation while playing audio */
+    @keyframes eqBar {
+      0%, 100% { height: 25%; }
+      50% { height: 100%; }
+    }
+    .eq-bar-1 { animation: eqBar 0.75s ease-in-out infinite; }
+    .eq-bar-2 { animation: eqBar 0.55s ease-in-out 0.15s infinite; }
+    .eq-bar-3 { animation: eqBar 0.65s ease-in-out 0.3s infinite; }
+
+    /* Smooth scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(13, 148, 136, 0.6); }
+
+    /* Modal entrance animation */
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-modal {
+      animation: modalIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen overflow-x-hidden transition-colors duration-200">
+
+  <!-- ==================== LOCK SCREEN OVERLAY (Visible when Vault is Locked with PIN) ==================== -->
+  <div id="lockScreen" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/80 backdrop-blur-xl p-4">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-7 sm:p-8 text-center animate-modal">
+      <div class="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center shadow-glow mb-5">
+        <!-- Lumina Tooth & Lock Icon -->
+        <svg class="w-9 h-9 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="11" width="14" height="10" rx="3" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          <circle cx="12" cy="16" r="1.2" fill="currentColor" />
+        </svg>
+      </div>
+      <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mb-1">خزنة لومينا مقفلة</h2>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">أدخل الرمز السري الخاص بك للوصول إلى ملفاتك وريكورداتك</p>
+
+      <form id="unlockForm" class="space-y-4">
+        <input
+          id="unlockPinInput"
+          type="password"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="••••••"
+          class="w-full text-center tracking-[0.45em] text-xl font-bold px-4 py-3.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500 transition"
+          required
+        />
+        <p id="unlockError" class="text-xs text-rose-500 font-semibold hidden">الرمز السري غير صحيح، حاول مرة أخرى.</p>
+        <button type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-l from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 text-white font-bold shadow-glow transition active:scale-[0.99]">
+          فتح الخزنة
+        </button>
+      </form>
+
+      <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <span>رمز الخزنة: <strong id="lockScreenVaultId" class="font-mono text-teal-600 dark:text-teal-400"></strong></span>
+        <button id="switchVaultFromLockBtn" type="button" class="text-teal-600 dark:text-teal-400 hover:underline font-semibold">
+          فتح خزنة أخرى
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APPLICATION SHELL ==================== -->
+  <div id="appShell" class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-30 hidden lg:hidden" onclick="toggleMobileSidebar(false)"></div>
+
+    <!-- ==================== SIDEBAR NAVIGATION ==================== -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 right-0 z-40 h-screen w-72 bg-white dark:bg-slate-900 border-l border-slate-200/80 dark:border-slate-800 flex flex-col transform translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shrink-0">
+      <!-- Brand Header -->
+      <div class="p-5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80">
+        <button onclick="navigateTo('dashboard')" class="flex items-center gap-3 text-right group">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center shadow-glow group-hover:scale-105 transition">
+            <!-- Custom Lumina Tooth + Sparkle SVG Logo -->
+            <svg class="w-7 h-7 text-white" viewBox="0 0 32 32" fill="none">
+              <path d="M11.5 6C8.2 6 6 8.5 6 12.1C6 15.6 7.7 18.2 8.4 21.8C8.9 24.4 9.7 26.5 11.4 26.5C13 26.5 13.6 24.1 14.4 21.8C14.8 20.6 15.3 20 16 20C16.7 20 17.2 20.6 17.6 21.8C18.4 24.1 19 26.5 20.6 26.5C22.3 26.5 23.1 24.4 23.6 21.8C24.3 18.2 26 15.6 26 12.1C26 8.5 23.8 6 20.5 6C18.7 6 17.3 6.9 16 7.7C14.7 6.9 13.3 6 11.5 6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="rgba(255,255,255,0.14)"/>
+              <path d="M25.5 4L26.2 6.3L28.5 7L26.2 7.7L25.5 10L24.8 7.7L22.5 7L24.8 6.3L25.5 4Z" fill="currentColor"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">لومينا</h1>
+            <p class="text-[11px] font-semibold text-teal-600 dark:text-teal-400 mt-1">Lumina Dental Vault</p>
+          </div>
+        </button>
+        <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="إغلاق القائمة">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 overflow-y-auto p-4 space-y-1.5">
+        <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">القائمة الرئيسية</p>
+
+        <button id="nav-dashboard" onclick="navigateTo('dashboard')" class="nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-bold transition">
+          <span class="flex items-center gap-3">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+            لوحة التحكم
+          </span>
+          <span id="badge-all" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+        </button>
+
+        <div class="pt-4 pb-1">
+          <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">مواد طب الأسنان</p>
+        </div>
+
+        <!-- Subject Navigation Buttons (rendered dynamically via JS for consistency) -->
+        <div id="sidebarSubjects" class="space-y-1.5"></div>
+      </nav>
+
+      <!-- Sidebar Footer: Private Vault Status Card -->
+      <div class="p-4 border-t border-slate-100 dark:border-slate-800/80 space-y-2.5">
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+              <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="syncLabel">جاري الاتصال...</span>
+            </span>
+            <span id="pinStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">بدون قفل</span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+            الخزنة: <span id="sidebarVaultKey" class="font-mono font-bold text-teal-600 dark:text-teal-400">---</span>
+          </p>
+          <button onclick="openVaultModal()" class="mt-2.5 w-full py-2 px-3 rounded-xl bg-teal-600/10 hover:bg-teal-600/20 dark:bg-teal-500/15 dark:hover:bg-teal-500/25 text-teal-700 dark:text-teal-300 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+            إدارة الرابط الخاص والقفل
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Sticky Header -->
+      <header class="sticky top-0 z-20 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-6 lg:px-8 py-3">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+
+          <!-- Right Side: Mobile Menu + Search -->
+          <div class="flex items-center gap-2.5 flex-1 max-w-xl">
+            <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition" aria-label="فتح القائمة">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+
+            <!-- Global Search Bar -->
+            <div class="relative flex-1">
+              <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+              <input
+                id="globalSearchInput"
+                type="text"
+                placeholder="ابحث عن محاضرة، ريكورد، أو ملاحظة..."
+                class="w-full pr-10 pl-9 py-2.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 border border-transparent focus:border-teal-500 focus:bg-white dark:focus:bg-slate-900 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none transition"
+              />
+              <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" aria-label="مسح البحث">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Left Side Actions: Private Link, Quick Lock, Theme Toggle -->
+          <div class="flex items-center gap-2">
+            <button onclick="openVaultModal()" class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-gradient-to-l from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 text-white text-xs sm:text-sm font-bold shadow-sm hover:shadow-glow transition active:scale-[0.98]">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              <span class="hidden sm:inline">الرابط الخاص</span>
+            </button>
+
+            <button id="quickLockBtn" onclick="lockVaultNow()" title="قفل الخزنة الآن" class="hidden p-2.5 rounded-2xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800/60 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+            </button>
+
+            <button onclick="toggleTheme()" title="تبديل الوضع الليلي/النهاري" class="p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              <!-- Sun icon (shown in dark mode) -->
+              <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+              <!-- Moon icon (shown in light mode) -->
+              <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Dynamic Content Viewport -->
+      <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-6xl w-full mx-auto space-y-6">
+
+        <!-- First-Visit Helpful Private Link Banner (dismissible per session) -->
+        <div id="privateLinkBanner" class="rounded-2xl bg-gradient-to-l from-teal-50 to-cyan-50 dark:from-teal-950/50 dark:to-cyan-950/40 border border-teal-200/80 dark:border-teal-800/60 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-teal-950 dark:text-teal-100">خزنتك الدراسية الخاصة جاهزة!</h3>
+              <p class="text-xs text-teal-800/80 dark:text-teal-300/80 mt-0.5">احفظ <strong>رابطك الخاص</strong> للدخول من أي جهاز، ويمكنك تفعيل رمز سري (PIN) لحماية ملفاتك وريكورداتك.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+            <button onclick="copyPrivateLinkQuick()" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">نسخ الرابط الخاص</button>
+            <button onclick="openVaultModal()" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-teal-200 dark:border-teal-700 text-teal-700 dark:text-teal-300 text-xs font-bold hover:bg-teal-50 dark:hover:bg-slate-700 transition">تعيين رمز سري</button>
+            <button onclick="dismissBanner()" class="p-1.5 rounded-lg text-teal-600/70 hover:text-teal-900 dark:hover:text-teal-200" aria-label="إخفاء">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+        <section id="dashboardView" class="space-y-6">
+          <!-- Hero Welcome Card -->
+          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-bl from-teal-600 via-teal-700 to-cyan-800 text-white p-6 sm:p-8 shadow-soft">
+            <div class="absolute -left-12 -bottom-12 w-52 h-52 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+            <div class="absolute right-1/3 -top-16 w-44 h-44 rounded-full bg-cyan-300/15 blur-2xl pointer-events-none"></div>
+
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div class="space-y-2 max-w-xl">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-bold text-teal-50">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+                  خزنة طب الأسنان الشخصية — لومينا
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold leading-snug">أهلاً بك في مساحتك الدراسية المنظمة</h2>
+                <p class="text-sm text-teal-100/90 leading-relaxed">
+                  احفظ محاضراتك، سجل الريكوردات الصوتي
